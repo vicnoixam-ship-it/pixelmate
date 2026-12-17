@@ -1,0 +1,60 @@
+{
+  "name": "brozer",
+  "version": "1.1.0",
+  "description": "A simple web browser built on Chromium (Electron)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "author": "Brozer",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Brozer",
+  "build": {
+    "appId": "app.brozer.browser",
+    "productName": "Brozer",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "ui/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Brozer",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Brozer-Setup-${version}.exe"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "vicnoixam-ship-it",
+      "repo": "pixelmate",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vicnoixam-ship-it/pixelmate.git"
+  }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Can't reach this page</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #fff; --fg: #1f1f1f; --muted: #5f6368; --accent: #1a73e8; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #202124; --fg: #e8eaed; --muted: #9aa0a6; --accent: #8ab4f8; } }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 560px; margin: 16vh auto 0; padding: 0 24px; }
+    .icon { width: 56px; height: 56px; color: var(--muted); }
+    h1 { font-size: 24px; font-weight: 500; margin: 20px 0 12px; }
+    p { color: var(--muted); line-height: 1.5; margin: 0 0 8px; word-break: break-word; }
+    code { font-size: 12px; color: var(--muted); }
+    button {
+      margin-top: 24px; padding: 9px 22px; border: 0; border-radius: 18px;
+      background: var(--accent); color: var(--bg); font: inherit; font-weight: 500; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 5h18v12H3zM8 21h8M12 17v4M9 9l6 4M15 9l-6 4"/>
+    </svg>
+    <h1>This site can’t be reached</h1>
+    <p id="host"></p>
+    <p id="hint"></p>
+    <code id="code"></code>
+    <br><button id="retry">Try again</button>
+  </main>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const url = q.get('url') || '';
+    const desc = q.get('desc') || 'ERR_FAILED';
+    let host = url;
+    try { host = new URL(url).host || url; } catch {}
+    const hints = {
+      ERR_NAME_NOT_RESOLVED: 'Check the address for typos, or check your internet connection.',
+      ERR_INTERNET_DISCONNECTED: 'You appear to be offline. Check your internet connection.',
+      ERR_CONNECTION_REFUSED: 'The site refused to connect.',
+      ERR_CONNECTION_TIMED_OUT: 'The site took too long to respond.',
+      ERR_CERT_AUTHORITY_INVALID: 'The site’s security certificate is not trusted.',
+      ERR_CERT_COMMON_NAME_INVALID: 'The site’s security certificate doesn’t match its address.',
+      ERR_CERT_DATE_INVALID: 'The site’s security certificate has expired or isn’t valid yet.',
+    };
+    document.getElementById('host').textContent = host ? `${host} couldn’t be loaded.` : '';
+    document.getElementById('hint').textContent = hints[desc] || 'Something went wrong while loading this page.';
+    document.getElementById('code').textContent = desc;
+    document.title = host || 'Error';
+    document.getElementById('retry').addEventListener('click', () => { if (url) location.replace(url); });
+  </script>
+</body>
+</html>

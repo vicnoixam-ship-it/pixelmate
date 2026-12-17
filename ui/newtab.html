@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>New Tab</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #fff; --fg: #1f1f1f; --muted: #5f6368; --field: #f1f3f4; --tile: #f1f3f4; --accent: #1a73e8; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #202124; --fg: #e8eaed; --muted: #9aa0a6; --field: #303134; --tile: #303134; --accent: #8ab4f8; } }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { display: flex; flex-direction: column; align-items: center; padding-top: 18vh; gap: 28px; }
+    h1 { margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -1px; }
+    h1 span { color: var(--accent); }
+    form { width: min(580px, 88vw); }
+    input {
+      width: 100%; box-sizing: border-box; height: 48px; padding: 0 22px; border-radius: 24px;
+      border: 1px solid transparent; background: var(--field); color: var(--fg); font: inherit; font-size: 16px; outline: none;
+    }
+    input:focus { border-color: var(--accent); background: var(--bg); box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+    .tiles { display: grid; grid-template-columns: repeat(4, 104px); gap: 12px; }
+    .tiles a {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px;
+      border-radius: 10px; color: var(--fg); text-decoration: none; font-size: 12px;
+    }
+    .tiles a:hover { background: var(--tile); }
+    .tiles img { width: 28px; height: 28px; padding: 10px; border-radius: 50%; background: var(--tile); }
+    @media (max-width: 500px) { .tiles { grid-template-columns: repeat(2, 104px); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bro<span>zer</span></h1>
+    <form id="f">
+      <input id="q" type="text" placeholder="Search Google or type a web address" autocomplete="off" spellcheck="false">
+    </form>
+    <div class="tiles" id="tiles"></div>
+  </main>
+  <script>
+    const sites = [
+      ['Google', 'https://www.google.com'], ['YouTube', 'https://www.youtube.com'],
+      ['Wikipedia', 'https://www.wikipedia.org'], ['GitHub', 'https://github.com'],
+      ['Reddit', 'https://www.reddit.com'], ['Gmail', 'https://mail.google.com'],
+      ['News', 'https://news.google.com'], ['Maps', 'https://maps.google.com'],
+    ];
+    const tiles = document.getElementById('tiles');
+    for (const [name, url] of sites) {
+      const a = document.createElement('a');
+      a.href = url;
+      const img = document.createElement('img');
+      img.src = 'https://www.google.com/s2/favicons?sz=64&domain=' + new URL(url).hostname;
+      img.alt = '';
+      a.append(img, name);
+      tiles.appendChild(a);
+    }
+
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = document.getElementById('q').value.trim();
+      if (!t) return;
+      let url;
+      if (/^(https?|file):/i.test(t)) url = t;
+      else if (!/\s/.test(t) && /^[^/]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(t)) url = 'https://' + t;
+      else if (/^localhost(:\d+)?(\/.*)?$/i.test(t)) url = 'http://' + t;
+      else url = 'https://www.google.com/search?q=' + encodeURIComponent(t);
+      location.href = url;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Publishes a new Brozer version. Every installed Brozer finds it and updates itself.
+# To release: change "version" in package.json, commit, then push a tag like v1.2.0
+# (or simply run: npm version patch && git push --follow-tags).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # lets the build create the GitHub Release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the installer and publish it as a GitHub Release
+        run: npx electron-builder --win nsis --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

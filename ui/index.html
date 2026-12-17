@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data:; style-src 'self'">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="newtab" class="icon" title="New tab (Ctrl+T)">
+      <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+    </button>
+  </div>
+
+  <div id="toolbar">
+    <button id="back" class="icon" title="Back (Alt+Left)">
+      <svg viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg>
+    </button>
+    <button id="forward" class="icon" title="Forward (Alt+Right)">
+      <svg viewBox="0 0 16 16"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>
+    </button>
+    <button id="reload" class="icon" title="Reload (Ctrl+R)">
+      <svg class="reload-icon" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5"/></svg>
+      <svg class="stop-icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+    <button id="home" class="icon" title="Home">
+      <svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h3V9.5h2V13h3V6.5"/></svg>
+    </button>
+
+    <form id="omnibox">
+      <span id="secure" title=""></span>
+      <input id="address" type="text" spellcheck="false" autocomplete="off"
+             placeholder="Search Google or type a web address">
+      <button id="zoom" type="button" title="Reset zoom" hidden></button>
+    </form>
+
+    <div id="findbar" hidden>
+      <input id="find-input" type="text" spellcheck="false" placeholder="Find in page">
+      <span id="find-count"></span>
+      <button id="find-prev" class="icon small" title="Previous (Shift+Enter)">
+        <svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4"/></svg>
+      </button>
+      <button id="find-next" class="icon small" title="Next (Enter)">
+        <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+      <button id="find-close" class="icon small" title="Close (Esc)">
+        <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+
+    <button id="update" title="" hidden>Update</button>
+
+    <button id="menu" class="icon" title="Menu">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="3.5" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="8" cy="12.5" r="1.1"/></svg>
+    </button>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
