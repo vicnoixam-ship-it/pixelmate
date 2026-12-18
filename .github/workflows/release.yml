@@ -7,7 +7,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ['package.json']
+    paths: ['package.json', '.github/workflows/release.yml']
     tags: ['v*']
   release:
     types: [published]
@@ -35,6 +35,7 @@ jobs:
         run: |
           v="v$(node -p "require('./package.json').version")"
           echo "Version: $v"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
           if gh release view "$v" --json assets -q '.assets[].name' 2>/dev/null | grep -q '\.exe$'; then
             echo "$v is already released."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -43,9 +44,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm ci
         if: steps.check.outputs.skip != 'true'
-      - name: Build the installer and publish it as a GitHub Release
+      - name: Create the release as a draft for this commit
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        run: |
+          v="${{ steps.check.outputs.tag }}"
+          gh release view "$v" >/dev/null 2>&1 ||
+            gh release create "$v" --draft --target "$GITHUB_SHA" --title "Brozer ${v#v}" \
+              --notes "Download **Brozer-Setup-${v#v}.exe** below and open it to install. Brozer already installed? It updates itself."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the installer and upload it to the release
         if: steps.check.outputs.skip != 'true'
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EP_GH_IGNORE_TIME: 'true' # also add files to a release published earlier
+      - name: Publish the release
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        run: gh release edit "${{ steps.check.outputs.tag }}" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
