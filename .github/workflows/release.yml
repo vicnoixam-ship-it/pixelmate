@@ -29,14 +29,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Skip if this version already has an installer
+      - name: Skip if this version is already fully released
         id: check
         shell: bash
         run: |
           v="v$(node -p "require('./package.json').version")"
           echo "Version: $v"
           echo "tag=$v" >> "$GITHUB_OUTPUT"
-          if gh release view "$v" --json assets -q '.assets[].name' 2>/dev/null | grep -q '\.exe$'; then
+          # latest.yml is what installed copies read to find updates, so a release needs it too.
+          assets="$(gh release view "$v" --json assets -q '.assets[].name' 2>/dev/null || true)"
+          if grep -q '\.exe$' <<<"$assets" && grep -qx 'latest.yml' <<<"$assets"; then
             echo "$v is already released."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
