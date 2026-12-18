@@ -1,11 +1,13 @@
 # Publishes a new Brozer version. Every installed Brozer finds it and updates itself.
-# To release, either:
-#   - run `npm version patch` and `git push --follow-tags`, or
-#   - on GitHub: Releases > Draft a new release > tag vX.Y.Z (matching "version" in package.json) > Publish.
+# To release, raise "version" in package.json (e.g. `npm version patch`) and push to main.
+# The build creates the GitHub Release vX.Y.Z with the installer. A version that is
+# already released is skipped. Pushing a vX.Y.Z tag or publishing a release also works.
 name: Release
 
 on:
   push:
+    branches: [main]
+    paths: ['package.json']
     tags: ['v*']
   release:
     types: [published]
@@ -27,8 +29,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Skip if this version already has an installer
+        id: check
+        shell: bash
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "Version: $v"
+          if gh release view "$v" --json assets -q '.assets[].name' 2>/dev/null | grep -q '\.exe$'; then
+            echo "$v is already released."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npm ci
+        if: steps.check.outputs.skip != 'true'
       - name: Build the installer and publish it as a GitHub Release
+        if: steps.check.outputs.skip != 'true'
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

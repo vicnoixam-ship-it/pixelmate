@@ -50,17 +50,17 @@ Version 1.0.0 had no updater, so anyone on 1.0.0 needs to install 1.1.0 once. Af
 New versions are published on this project's [Releases page](https://github.com/vicnoixam-ship-it/pixelmate/releases). Every installed Brozer checks there.
 
 1. Make your changes.
-2. Raise the version and mark it, then push:
+2. Raise the version number and push it to `main`:
 
    ```bash
    npm version patch
    ```
 
    ```bash
-   git push --follow-tags
+   git push
    ```
 
-3. GitHub builds the Windows installer and publishes it as a new Release (it takes about 5 minutes; watch it on the **Actions** tab). Every Brozer then finds it within a few hours, or straight away with **Check for Updates…**.
+3. GitHub builds the Windows installer and publishes it as a new Release (it takes about 5–10 minutes; watch it on the **Actions** tab). Every Brozer then finds it within a few hours, or straight away with **Check for Updates…**.
 
 Use `npm version minor` for bigger changes (1.1.0 → 1.2.0) and `npm version patch` for small fixes (1.1.0 → 1.1.1). The GitHub project must be **public**, or Brozer can't see the updates.
 
