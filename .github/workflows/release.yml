@@ -1,11 +1,19 @@
 # Publishes a new Brozer version. Every installed Brozer finds it and updates itself.
-# To release: change "version" in package.json, commit, then push a tag like v1.2.0
-# (or simply run: npm version patch && git push --follow-tags).
+# To release, either:
+#   - run `npm version patch` and `git push --follow-tags`, or
+#   - on GitHub: Releases > Draft a new release > tag vX.Y.Z (matching "version" in package.json) > Publish.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
+
+# A release made on the website can fire both triggers; build one at a time.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write # lets the build create the GitHub Release
@@ -24,3 +32,4 @@ jobs:
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EP_GH_IGNORE_TIME: 'true' # also add files to a release published earlier
